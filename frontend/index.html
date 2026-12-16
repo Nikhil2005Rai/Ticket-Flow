@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta>
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <script>
+      const root = document.documentElement
+      let theme = 'system'
+      try {
+        const saved = localStorage.getItem('tf-theme')
+        if (saved === 'light' || saved === 'dark') theme = saved
+      } catch {
+        // Storage may be blocked. Follow the system in that case.
+      }
+      root.dataset.theme = theme
+      root.classList.toggle('app-dark', theme === 'dark' ||
+        (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))
+    </script>
+    <link rel="stylesheet" href="/src/style.css">
+    <title>TicketFlow</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

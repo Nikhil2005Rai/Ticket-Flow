@@ -1,0 +1,120 @@
+@layer theme, base, primevue, components, utilities;
+@import "tailwindcss";
+@custom-variant dark (&:where(.app-dark, .app-dark *));
+
+html {
+  scrollbar-gutter: stable;
+  background-color: var(--color-page);
+}
+
+@theme static {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-page: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-border: #e6e1d6;
+  --color-text: #1f2a2e;
+  --color-muted: #6b7a7d;
+  /* Deepen secondary copy for small type on sand and on tinted rows. */
+  --color-muted-copy: color-mix(in srgb, var(--color-muted) 85%, var(--color-text));
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+  --color-accent-active: #134e4a;
+  --color-accent-soft: #e0f2ef;
+  --color-accent-contrast: #ffffff;
+  --color-subtle: #efebe3;
+  --color-row-hover: color-mix(in srgb, var(--color-accent-soft) 55%, var(--color-surface));
+  --color-sidebar: #0f2f2e;
+  --color-nav: #cfe3e0;
+  --color-nav-label: #7fa3a0;
+  --color-nav-hover: rgb(255 255 255 / 6%);
+  --color-nav-active: rgb(255 255 255 / 10%);
+  --color-nav-title: var(--color-accent-contrast);
+  --color-indicator: #5eead4;
+  --color-overdue: var(--color-red-600);
+  --color-available: var(--color-green-500);
+  --color-busy: var(--color-amber-500);
+  --color-unavailable: var(--color-slate-400);
+}
+
+:root {
+  color-scheme: light;
+  --surface-zero: var(--color-white);
+  --category-default: #64748b;
+  --sand-50: var(--color-page);
+  --sand-100: var(--color-subtle);
+  --sand-200: var(--color-border);
+  --sand-300: #cec7b9;
+  --sand-400: #a09b90;
+  --sand-500: #777269;
+  --sand-600: #5d5952;
+  --sand-700: #45423d;
+  --sand-800: #302e2b;
+  --sand-900: #201e1c;
+  --sand-950: #12110f;
+}
+
+:root.app-dark {
+  color-scheme: dark;
+  --color-page: #0c0a09;
+  --color-surface: #1c1917;
+  --color-border: #292524;
+  --color-text: #fafaf9;
+  --color-muted: #a8a29e;
+  --color-accent: #fafaf9;
+  --color-accent-hover: #e7e5e4;
+  --color-accent-contrast: #1c1917;
+  --color-subtle: #292524;
+  --color-accent-active: #d6d3d1;
+  --color-accent-soft: var(--color-subtle);
+  --color-muted-copy: var(--color-muted);
+  --color-row-hover: var(--color-subtle);
+  --color-sidebar: var(--color-surface);
+  --color-nav: var(--color-muted);
+  --color-nav-label: var(--color-muted);
+  --color-nav-hover: var(--color-subtle);
+  --color-nav-active: var(--color-subtle);
+  --color-nav-title: var(--color-text);
+  --color-indicator: var(--color-accent);
+  --color-overdue: var(--color-red-400);
+  --color-unavailable: var(--color-slate-500);
+}
+
+@layer components {
+  :root:not(.app-dark) .auth-card .p-inputtext:not(:focus, .p-invalid) {
+    border-color: var(--sand-400);
+    @apply hover:border-muted;
+  }
+  :where(a, button, input, textarea, [tabindex]):focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  a, button {
+    @apply transition-colors;
+  }
+  .p-datatable-thead > tr > th {
+    @apply bg-page px-3 py-3 text-xs tracking-wide text-muted-copy uppercase dark:bg-surface;
+  }
+  .p-datatable .p-tag {
+    @apply whitespace-nowrap;
+  }
+  .p-datatable-column-title {
+    @apply font-medium;
+  }
+  .p-datatable-tbody > tr:not(.p-datatable-row-selected) {
+    @apply transition-colors hover:bg-row-hover;
+  }
+  .p-datatable-tbody > tr > td {
+    @apply px-3 py-3;
+  }
+  .compact-table .p-datatable-tbody > tr > td {
+    @apply h-14 py-2;
+  }
+  .p-datatable:has(.p-datatable-mask) {
+    @apply min-h-60;
+  }
+  .p-datatable-mask {
+    @apply bg-transparent backdrop-filter-none;
+  }
+  .p-datatable .p-paginator {
+    @apply justify-end gap-1 px-4 py-2 text-sm;
+  }
+}
