@@ -15,24 +15,50 @@ export const tones = {
   closed: 'bg-slate-100 text-slate-950 dark:bg-slate-500/15 dark:text-slate-100 ring-1 ring-inset ring-slate-500/30',
 }
 
-type TagStyle = { label: string; severity: string; tone: string }
+type TagStyle = { value: string; severity: string; class: string }
 
-export const statuses: Record<Status, TagStyle & { bar: string }> = {
-  OPEN: { label: 'Open', severity: 'secondary', tone: tones.slate, bar: 'bg-slate-400/70' },
-  ASSIGNED: { label: 'Assigned', severity: 'info', tone: tones.sky, bar: 'bg-sky-500/70' },
-  ACCEPTED: { label: 'Accepted', severity: 'info', tone: tones.cyan, bar: 'bg-cyan-500/70' },
-  IN_PROGRESS: { label: 'In progress', severity: 'secondary', tone: tones.violet, bar: 'bg-violet-500/70' },
-  ON_HOLD: { label: 'On hold', severity: 'warn', tone: tones.amber, bar: 'bg-amber-500/70' },
-  RESOLVED: { label: 'Resolved', severity: 'success', tone: tones.green, bar: 'bg-green-500/70' },
-  CLOSED: { label: 'Closed', severity: 'secondary', tone: tones.closed, bar: 'bg-slate-600/70' },
+export const statuses: Record<Status, TagStyle> = {
+  OPEN: { value: 'Open', severity: 'secondary', class: tones.slate },
+  ASSIGNED: { value: 'Assigned', severity: 'info', class: tones.sky },
+  ACCEPTED: { value: 'Accepted', severity: 'info', class: tones.cyan },
+  IN_PROGRESS: { value: 'In progress', severity: 'secondary', class: tones.violet },
+  ON_HOLD: { value: 'On hold', severity: 'warn', class: tones.amber },
+  RESOLVED: { value: 'Resolved', severity: 'success', class: tones.green },
+  CLOSED: { value: 'Closed', severity: 'secondary', class: tones.closed },
+}
+
+export const statusBars: Record<Status, string> = {
+  OPEN: 'bg-slate-400/70',
+  ASSIGNED: 'bg-sky-500/70',
+  ACCEPTED: 'bg-cyan-500/70',
+  IN_PROGRESS: 'bg-violet-500/70',
+  ON_HOLD: 'bg-amber-500/70',
+  RESOLVED: 'bg-green-500/70',
+  CLOSED: 'bg-slate-600/70',
 }
 
 export const priorities: Record<Priority, TagStyle> = {
-  LOW: { label: 'Low', severity: 'secondary', tone: tones.slate },
-  MEDIUM: { label: 'Medium', severity: 'info', tone: tones.sky },
-  HIGH: { label: 'High', severity: 'warn', tone: tones.orange },
-  CRITICAL: { label: 'Critical', severity: 'danger', tone: tones.red },
+  LOW: { value: 'Low', severity: 'secondary', class: tones.slate },
+  MEDIUM: { value: 'Medium', severity: 'info', class: tones.sky },
+  HIGH: { value: 'High', severity: 'warn', class: tones.orange },
+  CRITICAL: { value: 'Critical', severity: 'danger', class: tones.red },
 }
 
-export const statusOptions = Object.entries(statuses).map(([value, item]) => ({ value, label: item.label }))
-export const priorityOptions = Object.entries(priorities).map(([value, item]) => ({ value, label: item.label }))
+export const statusOptions = Object.entries(statuses).map(([value, item]) => ({ value, label: item.value }))
+export const priorityOptions = Object.entries(priorities).map(([value, item]) => ({ value, label: item.value }))
+
+export const assignmentLabels = { assign: 'Assign', reassign: 'Reassign', unassign: 'Unassign' }
+
+export const roleTones = { OWNER: tones.teal, ADMIN: tones.violet, AGENT: tones.sky }
+
+export const memberStatuses = {
+  active: { value: 'Active', severity: 'success', class: tones.green },
+  inactive: { value: 'Inactive', severity: 'secondary', class: tones.slate },
+}
+
+export const invitationStatuses = {
+  PENDING: { value: 'Pending', severity: 'info', class: tones.sky },
+  ACCEPTED: { value: 'Accepted', severity: 'success', class: tones.green },
+  EXPIRED: { value: 'Expired', severity: 'warn', class: tones.amber },
+  REVOKED: { value: 'Revoked', severity: 'secondary', class: tones.slate },
+}
