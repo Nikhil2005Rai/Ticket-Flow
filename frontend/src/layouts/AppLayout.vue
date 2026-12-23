@@ -54,8 +54,11 @@ const sections = computed(() => {
 const currentPage = computed(() => {
   if (route.name === 'ticket-detail') return 'Ticket #' + route.params.id
   const path = route.path.replace(/\/$/, '')
-  const links = sections.value.flatMap(section => section.items)
-  return links.find(link => path === `${base.value}/${link.path}`)?.label
+  for (const section of sections.value) {
+    for (const link of section.items) {
+      if (path === `${base.value}/${link.path}`) return link.label
+    }
+  }
 })
 
 async function load() {
@@ -84,9 +87,16 @@ async function toggle(available: boolean) {
 function switchWorkspace(slug: string) {
   const item = store.items.find((entry) => entry.slug === slug)
   if (!item || item.slug === props.slug) return
+  // naye workspace me role alag ho sakta hai, same page tabhi rakho jab access ho
   const links = item.role === 'AGENT' ? agentLinks : [...workLinks, ...manageLinks]
-  const page = links.find((link) => route.path === `${base.value}/${link.path}`)
-  void router.push(`/w/${slug}/${page?.path ?? 'dashboard'}`)
+  let page = 'dashboard'
+  for (const link of links) {
+    if (route.path === `${base.value}/${link.path}`) {
+      page = link.path
+      break
+    }
+  }
+  void router.push(`/w/${slug}/${page}`)
 }
 
 void load()
@@ -170,7 +180,7 @@ const { awaitingAcceptance, pollError } = useAssignmentWatcher()
         </div>
         <Message v-else-if="!workspace" severity="error">Workspace not found.</Message>
         <RouterView v-else-if="currentPage" :key="route.path" :workspace="workspace" />
-        <Message v-else severity="error">You don’t have access to this page.</Message>
+        <Message v-else severity="error">You don't have access to this page.</Message>
       </main>
     </div>
   </div>
