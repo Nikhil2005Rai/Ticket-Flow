@@ -61,7 +61,10 @@ const emptyTitle = computed(() => {
   if(hasFilters.value) return 'No matching tickets'
   return queue.value ? 'The queue is empty' : 'No tickets yet'
 })
-const detailQuery = computed(() => queue.value ? { ...route.query, from: 'queue' } : route.query)
+const detailQuery = computed(() => {
+  if (queue.value) return { ...route.query, from: 'queue' }
+  return route.query
+})
 const results = ref<Page<TicketSummary>>()
 const subtitle = computed(() => {
   if (mine.value) return 'Your current assignment and ticket history.'
@@ -72,7 +75,8 @@ const subtitle = computed(() => {
     prefix = `${count} ${label} · `
   }
   if (queue.value) return prefix + 'Unassigned, ordered by priority'
-  return prefix + (hasFilters.value ? 'Filtered results' : 'All workspace tickets')
+  if (hasFilters.value) return prefix + 'Filtered results'
+  return prefix + 'All workspace tickets'
 })
 const { rows: categories, error: categoryError, load: loadCategories } =
   useWorkspaceList(props.workspace.id, id => listCategories(id, true))
