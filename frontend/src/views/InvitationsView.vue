@@ -27,12 +27,14 @@ const pending = ref(false)
 
 async function removeLink(invitation: Invitation) {
   if (pending.value) return
-  const id = props.workspace.id
+  const workspaceId = props.workspace.id
   pending.value = true
   error.value = ''
   try {
-    await revoke(id, invitation.id)
-    if (store.current?.id === id) await load()
+    await revoke(workspaceId, invitation.id)
+    if (store.current?.id === workspaceId) {
+      await load()
+    }
   } catch (failure) {
     error.value = (failure as ApiError).message
   } finally {
@@ -41,9 +43,10 @@ async function removeLink(invitation: Invitation) {
 }
 
 function confirmRevoke(invitation: Invitation) {
+  const roleName = roleLabels[invitation.role]
   confirm.require({
     header: 'Revoke invitation?',
-    message: `The ${roleLabels[invitation.role]} link for invitation #${invitation.id} will stop working.`,
+    message: `The ${roleName} link for invitation #${invitation.id} will stop working.`,
     rejectLabel: 'Cancel',
     rejectProps: { severity: 'secondary', outlined: true },
     acceptLabel: 'Revoke',

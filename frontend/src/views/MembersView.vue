@@ -29,6 +29,18 @@ const { rows, loading, error, load } = useWorkspaceList(props.workspace.id, list
 const pending = ref(false)
 const roles = [{ value: 'ADMIN', label: 'Admin' }, { value: 'AGENT', label: 'Agent' }]
 
+const availabilityDots = {
+  Busy: 'bg-busy',
+  Available: 'bg-available',
+  Unavailable: 'bg-unavailable',
+}
+
+function getAvailability(member: Member) {
+  if (member.currentTicket) return 'Busy'
+  if (member.active && member.available) return 'Available'
+  return 'Unavailable'
+}
+
 async function update(member: Member, role?: MemberRole) {
   if (pending.value) return
   const id = props.workspace.id
@@ -130,9 +142,8 @@ void load()
         <template #body="{ data }: { data: Member }">
           <span v-if="data.role !== 'AGENT'" class="text-muted-copy">—</span>
           <span v-else class="inline-flex items-center gap-2">
-            <span class="size-2 rounded-full" aria-hidden="true"
-              :class="data.currentTicket ? 'bg-busy' : data.active && data.available ? 'bg-available' : 'bg-unavailable'" />
-            {{ data.currentTicket ? 'Busy' : data.active && data.available ? 'Available' : 'Unavailable' }}
+            <span class="size-2 rounded-full" aria-hidden="true" :class="availabilityDots[getAvailability(data)]" />
+            {{ getAvailability(data) }}
           </span>
         </template>
       </Column>
