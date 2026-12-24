@@ -36,7 +36,10 @@ const error = ref<ApiError | null>(null)
 void store.load()
 
 const hour = new Date().getHours()
-const period = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'
+let period = 'evening'
+if (hour < 12) period = 'morning'
+else if (hour < 18) period = 'afternoon'
+
 const firstName = computed(() => auth.user?.name.trim().split(/\s+/)[0])
 const workspaces = computed(() => {
   // copy sort karo warna upar switcher ka order bhi badal jayega
@@ -91,7 +94,8 @@ const attention = computed(() => {
 const summary = computed(() => {
   if (store.loading || store.error) return
   const count = store.items.length
-  const parts = [`${count} ${count === 1 ? 'workspace' : 'workspaces'}`]
+  const workspaceLabel = count === 1 ? 'workspace' : 'workspaces'
+  const parts = [`${count} ${workspaceLabel}`]
   const { waitingCount, overdueCount } = attention.value
   if (waitingCount) parts.push(`${waitingCount} ${tickets(waitingCount)} waiting for you`)
   if (overdueCount) parts.push(`${overdueCount} overdue ${tickets(overdueCount)}`)
