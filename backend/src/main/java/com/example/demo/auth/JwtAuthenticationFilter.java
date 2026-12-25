@@ -3,6 +3,7 @@ package com.example.demo.auth;
 import java.io.IOException;
 import java.util.List;
 
+import com.example.demo.user.User;
 import com.example.demo.user.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -43,10 +44,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 		Cookie cookie = WebUtils.getCookie(request, SessionCookie.NAME);
 		if (cookie == null) return;
 
-		var user = session.read(cookie.getValue()).flatMap(users::findById);
-		if (user.isEmpty()) return;
+		Long userId = session.readUserId(cookie.getValue());
+		if (userId == null) return;
 
-		var principal = AuthUser.from(user.get());
+		User user = users.findById(userId).orElse(null);
+		if (user == null) return;
+
+		AuthUser principal = AuthUser.from(user);
 		var authentiction = UsernamePasswordAuthenticationToken.authenticated(principal, null, List.of());
 		SecurityContextHolder.getContext().setAuthentication(authentiction);
 	}

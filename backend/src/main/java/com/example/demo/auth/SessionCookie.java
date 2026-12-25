@@ -1,10 +1,9 @@
 package com.example.demo.auth;
 
-import java.nio.charset.StandardCharsets;
+import java.text.ParseException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
@@ -30,7 +29,7 @@ public class SessionCookie {
 
 	SessionCookie(@Value("${app.jwt-secret}") String secret,
 			@Value("${app.cookie-secure}") boolean secure) throws JOSEException {
-		byte[] key = secret.getBytes(StandardCharsets.UTF_8);
+		byte[] key = secret.getBytes();
 		if (secret.isBlank() || key.length < 32) {
 			throw new IllegalArgumentException("JWT_SECRET must be at least 32 bytes");
 		}
@@ -49,21 +48,19 @@ public class SessionCookie {
 		return cookie(token.serialize(), LIFETIME);
 	}
 
-	Optional<Long> read(String value) {
+	Long readUserId(String value) {
 		try {
 			SignedJWT token = SignedJWT.parse(value);
-			if (!JWSAlgorithm.HS256.equals(token.getHeader().getAlgorithm()) || !token.verify(verifier)) {
-				return Optional.empty();
-			}
+			if (!JWSAlgorithm.HS256.equals(token.getHeader().getAlgorithm())) return null;
+			if (!token.verify(verifier)) return null;
+
 			JWTClaimsSet claims = token.getJWTClaimsSet();
 			Date expirtyTime = claims.getExpirationTime();
-			if (expirtyTime != null && expirtyTime.toInstant().isAfter(Instant.now())) {
-				return Optional.of(Long.parseLong(claims.getSubject()));
-			}
-		} catch (Exception e) {
-			// Invalid cookies requests ko anonymous chor deti hai, unka content log nhi karna!!!
+			if (expirtyTime == null || !expirtyTime.toInstant().isAfter(Instant.now())) return null;
+			return Long.valueOf(claims.getSubject());
+		} catch (Exception ex) {
+			return null;
 		}
-		return Optional.empty();
 	}
 
 	ResponseCookie clear() {
