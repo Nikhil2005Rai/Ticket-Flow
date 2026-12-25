@@ -11,7 +11,7 @@ import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
 import Textarea from 'primevue/textarea'
 import { listCategories, type Category } from '@/api/categories'
-import type { ApiError } from '@/api/client'
+import { apiError, type ApiError } from '@/api/client'
 import { createTicket, editTicket, type TicketDetail, type TicketInput } from '@/api/tickets'
 import type { Workspace } from '@/api/workspaces'
 import { priorityOptions } from '@/statusUi'
@@ -64,7 +64,7 @@ async function save() {
       : await createTicket(props.workspace.id, input)
     if(store.current?.id === props.workspace.id) emit('saved', result)
   } catch (failure) {
-    error.value = failure as ApiError
+    error.value = apiError(failure)
   } finally {
     saving.value = false
   }

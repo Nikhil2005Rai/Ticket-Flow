@@ -8,7 +8,7 @@ import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
 import Toast from 'primevue/toast'
 import ToggleSwitch from 'primevue/toggleswitch'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 import { setAvailability } from '@/api/members'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import TicketFlowLogo from '@/components/TicketFlowLogo.vue'
@@ -77,8 +77,7 @@ async function toggle(available: boolean) {
       if (store.membership) store.membership.available = available
     }
   } catch (failure) {
-    const problem = failure as ApiError
-    if (store.current?.id === current.id) availabilityError.value = problem.fieldErrors.available ?? problem.message
+    if (store.current?.id === current.id) availabilityError.value = errorMessage(failure)
   } finally {
     saving.value = false
   }

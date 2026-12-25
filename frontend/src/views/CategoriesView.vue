@@ -12,7 +12,7 @@ import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import { createCategory, editCategory, listCategories, type Category } from '@/api/categories'
-import type { ApiError } from '@/api/client'
+import { apiError, type ApiError } from '@/api/client'
 import type { Workspace } from '@/api/workspaces'
 import CategoryLabel from '@/components/CategoryLabel.vue'
 import { useWorkspaceList } from '@/composables/useWorkspaceList'
@@ -56,7 +56,7 @@ async function save() {
     visible.value = false
     if (store.current?.id === id) await load()
   } catch (failure) {
-    formError.value = failure as ApiError
+    formError.value = apiError(failure)
   } finally {
     saving.value = false
   }
@@ -71,7 +71,7 @@ async function toggle(category: Category) {
     const updated = await editCategory(id, category.id, { active: !category.active })
     if (store.current?.id === id) rows.value = rows.value.map((row) => row.id === updated.id ? updated : row)
   } catch (failure) {
-    error.value = (failure as ApiError).message
+    error.value = apiError(failure).message
   } finally {
     saving.value = false
   }

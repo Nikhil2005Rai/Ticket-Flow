@@ -51,7 +51,7 @@ class InvitationService {
 	Created create(long workspaceId, Role role) {
 		var caller = access.require(workspaceId, Role.OWNER, Role.ADMIN);
 		if (!RolePolicy.canManage(caller.role(), role)) {
-			throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "You cannot invite someone to this role.");
+			throw ApiException.forbidden("You cannot invite someone to this role.");
 		}
 		byte[] bytes = new byte[32];
 		random.nextBytes(bytes);

@@ -6,7 +6,7 @@ import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'
 import PageHeader from '@/components/PageHeader.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
-import type { ApiError } from '@/api/client'
+import { apiError, type ApiError } from '@/api/client'
 import { acceptInvitation, previewInvitation, type Preview } from '@/api/invitations'
 import { roleLabels } from '@/api/workspaces'
 
@@ -22,7 +22,7 @@ async function load() {
   try {
     preview.value = await previewInvitation(props.token)
   } catch (failure) {
-    error.value = failure as ApiError
+    error.value = apiError(failure)
   }
 }
 
@@ -33,7 +33,7 @@ async function accept() {
     const joined = await acceptInvitation(props.token)
     await router.replace(`/w/${joined.slug}`)
   } catch (failure) {
-    error.value = failure as ApiError
+    error.value = apiError(failure)
   } finally {
     pending.value = false
   }

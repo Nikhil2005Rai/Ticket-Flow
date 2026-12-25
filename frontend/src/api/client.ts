@@ -17,6 +17,11 @@ export function apiError(error: unknown): ApiError {
   }
 }
 
+export function errorMessage(error: unknown) {
+  const { message, fieldErrors } = apiError(error)
+  return Object.values(fieldErrors)[0] ?? message
+}
+
 export const api = axios.create({
   baseURL: '/api',
   withCredentials: true,
@@ -28,6 +33,6 @@ export function handleUnauthorized(onUnauthorized: () => void) {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
       onUnauthorized()
     }
-    return Promise.reject(apiError(error))
+    return Promise.reject(error)
   })
 }

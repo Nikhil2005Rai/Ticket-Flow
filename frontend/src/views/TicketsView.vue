@@ -17,7 +17,7 @@ import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { listCategories } from '@/api/categories'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 import { getTicket, listTickets, type Page, type TicketDetail, type TicketQuery, type TicketSummary } from '@/api/tickets'
 import type { Workspace } from '@/api/workspaces'
 import CategoryLabel from '@/components/CategoryLabel.vue'
@@ -123,7 +123,7 @@ async function load() {
     results.value = data
   } catch (failure) {
     if (requestVerison === request) {
-      error.value = (failure as ApiError).message
+      error.value = errorMessage(failure)
       current.value = undefined
       results.value = undefined
     }

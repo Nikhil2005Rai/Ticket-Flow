@@ -20,51 +20,34 @@ class ApiErrorHandler {
 
 	record ApiError(String code, String message, Map<String, String> fieldErrors) {}
 
+	private ResponseEntity<ApiError> error(HttpStatus status, String code, String message) {
+		return ResponseEntity.status(status).body(new ApiError(code, message, Map.of()));
+	}
+
 	@ExceptionHandler(ApiException.class)
 	ResponseEntity<ApiError> handle(ApiException error) {
 		return ResponseEntity.status(error.status).body(new ApiError(error.code, error.getMessage(), error.fieldErrors));
 	}
 
-	@ExceptionHandler(HttpMessageNotReadableException.class)
-	ResponseEntity<ApiError> badRequest() {
-		return handle(new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Expected a valid JSON request."));
-	}
-
-	@ExceptionHandler(AuthenticationException.class)
-	ResponseEntity<ApiError> unauthorized() {
-		return handle(new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Please sign in."));
-	}
-
-	@ExceptionHandler(AccessDeniedException.class)
-	ResponseEntity<ApiError> forbidden() {
-		return handle(new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied."));
-	}
-
 	@ExceptionHandler(DataIntegrityViolationException.class)
-	ResponseEntity<ApiError> conflict(DataIntegrityViolationException error) {
-		return handle(databaseError(error));
-	}
-
-	private ApiException databaseError(DataIntegrityViolationException error) {
-		if (!(error.getCause() instanceof ConstraintViolationException cause)) return internalError();
-		String name = cause.getConstraintName();
-		if (name == null) return internalError();
+	ResponseEntity<ApiError> conflict(DataIntegrityViolationException ex) {
+		if (!(ex.getCause() instanceof ConstraintViolationException cause)) return internalError();
+		String key = cause.getConstraintName();
+		if (key == null) return internalError();
 
 		// kabhi MySQL table ka naam bhi bhejta hai, last dot ke baad wali key chahiye
-		return switch (name.substring(name.lastIndexOf('.') + 1)) {
-			case "uq_users_email" -> new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN",
-			
-					"This email is already registered.", Map.of("email", "This email is already registered."));
-			case "uq_categories_ws_name" -> new ApiException(HttpStatus.CONFLICT, "CATEGORY_NAME_TAKEN",
-					"Category name already exists.", Map.of("name", "Choose a different category name."));
-			case "uq_members_ws_user" -> ApiException.alreadyMember();
-			case "uq_tickets_one_active_per_user" -> ApiException.agentBusy();
-			default -> internalError();
-		};
-	}
-
-	private ApiException internalError() {
-		return new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Something went wrong.");
+		key = key.substring(key.lastIndexOf('.') + 1);
+		if (key.equals("uq_users_email")) {
+			String message = "This email is already registered.";
+			return handle(new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN", message, Map.of("email", message)));
+		}
+		if (key.equals("uq_categories_ws_name")) {
+			return handle(new ApiException(HttpStatus.CONFLICT, "CATEGORY_NAME_TAKEN",
+					"Category name already exists.", Map.of("name", "Choose a different category name.")));
+		}
+		if (key.equals("uq_members_ws_user")) return handle(ApiException.alreadyMember());
+		if (key.equals("uq_tickets_one_active_per_user")) return handle(ApiException.agentBusy());
+		return internalError();
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
@@ -73,15 +56,28 @@ class ApiErrorHandler {
 		for (var error : invalid.getBindingResult().getFieldErrors()) {
 			feildErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
 		}
-		return handle(new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Check the highlighted fields.", feildErrors));
+		return handle(ApiException.validation(feildErrors));
 	}
 
 	@ExceptionHandler(Exception.class)
-	ResponseEntity<ApiError> fallback(Exception error) {
-		if (error instanceof ErrorResponse response && response.getStatusCode() instanceof HttpStatus status
-				&& status.is4xxClientError()) {
-			return handle(new ApiException(status, status.name(), status.getReasonPhrase()));
+	ResponseEntity<ApiError> fallback(Exception ex) {
+		if (ex instanceof AuthenticationException) {
+			return error(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Please sign in.");
 		}
-		return handle(internalError());
+		if (ex instanceof AccessDeniedException) {
+			return error(HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied.");
+		}
+		if (ex instanceof HttpMessageNotReadableException) {
+			return error(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Expected a valid JSON request.");
+		}
+		if (ex instanceof ErrorResponse response && response.getStatusCode() instanceof HttpStatus status
+				&& status.is4xxClientError()) {
+			return error(status, status.name(), status.getReasonPhrase());
+		}
+		return internalError();
+	}
+
+	private ResponseEntity<ApiError> internalError() {
+		return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Something went wrong.");
 	}
 }

@@ -1,6 +1,5 @@
 package com.example.demo.auth;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -25,8 +24,7 @@ class AuthService {
 	@Transactional
 	AuthUser register(String name,String email, String password) {
 		if(tooLong(password)) {
-			throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Check the highlighted fields.",
-					Map.of("password", "Password must fit within 72 bytes."));
+			throw ApiException.validation(Map.of("password", "Password must fit within 72 bytes."));
 		}
 
 		User user = new User(name, email.toLowerCase(), passwords.encode(password));
@@ -35,9 +33,9 @@ class AuthService {
 
 	AuthUser login(String email, String password) {
 		User user =  users.findByEmail(email.toLowerCase()).orElse(null);
-		if(user == null) throw invalidCredentials();
-		if(tooLong(password)) throw invalidCredentials();
-		if (!passwords.matches(password, user.getPasswordHash())) throw invalidCredentials();
+		if(user == null || tooLong(password) || !passwords.matches(password, user.getPasswordHash())) {
+			throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Incorrect email or password.");
+		}
 
 		return AuthUser.from(user);
 	}
@@ -45,9 +43,5 @@ class AuthService {
 	private boolean tooLong(String password) {
 		// BCrypt limits passwords to 72 bytes.
 		return password.getBytes().length > 72;
-	}
-
-	private ApiException invalidCredentials() {
-		return new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Incorrect email or password.");
 	}
 }

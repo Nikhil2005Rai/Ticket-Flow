@@ -16,7 +16,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import { useConfirm } from 'primevue/useconfirm'
 import InviteDialog from '@/components/InviteDialog.vue'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 import { changeRole, listMembers, setActive, type Member } from '@/api/members'
 import { roleLabels, type MemberRole, type Workspace } from '@/api/workspaces'
 import { useWorkspaceList } from '@/composables/useWorkspaceList'
@@ -59,8 +59,7 @@ async function update(member: Member, role?: MemberRole) {
       rows.value = rows.value.map(row => row.id === member.id ? updated : row)
     }
   } catch (failure) {
-    const problem = failure as ApiError
-    error.value = problem.fieldErrors.role ?? problem.fieldErrors.active ?? problem.message
+    error.value = errorMessage(failure)
   } finally {
     pending.value = false
   }

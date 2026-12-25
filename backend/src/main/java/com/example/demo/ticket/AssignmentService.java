@@ -2,7 +2,6 @@ package com.example.demo.ticket;
 
 import java.util.Map;
 
-import org.springframework.http.HttpStatus;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -44,7 +43,7 @@ class AssignmentService {
 		Long userId = assign ? agents.lockUser(workspaceId, memberId) : null;
 		Ticket ticket = tickets.require(caller, id, true);
 		if (!members.isManager(workspaceId, caller.memberId())) {
-			throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "You can no longer assign tickets.");
+			throw ApiException.forbidden("You can no longer assign tickets.");
 		}
 		String next = TicketStateMachine.transition(ticket.status, action).orElseThrow(() ->
 				new ApiException(CONFLICT, "INVALID_TRANSITION", "This action is not available for the ticket."));

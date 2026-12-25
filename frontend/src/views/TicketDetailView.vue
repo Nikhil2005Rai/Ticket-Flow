@@ -9,7 +9,7 @@ import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 import { addComment, getTicket, listEvents, type AssignmentAction, type TicketDetail, type TicketEvent } from '@/api/tickets'
 import type { Workspace } from '@/api/workspaces'
 import AssignmentDialog from '@/components/AssignmentDialog.vue'
@@ -115,7 +115,7 @@ async function load() {
     ticket.value= result
     void history(0)
   } catch (failure) {
-    error.value = (failure as ApiError).message
+    error.value = errorMessage(failure)
   } finally {
     loading.value = false
     if (route.hash === '#ticket-comment' && workspaceId === store.current?.id) {
@@ -136,7 +136,7 @@ async function history(page: number) {
     nextPage.value =  page + 1
     more.value = nextPage.value < result.totalPages
   } catch (failure) {
-    if (version === historyRequest) historyError.value = (failure as ApiError).message
+    if (version === historyRequest) historyError.value = errorMessage(failure)
   } finally {
     if (version === historyRequest) historyLoading.value = false
   }
@@ -153,8 +153,7 @@ async function postComment() {
 
     events.value.push(event)
   } catch (failure) {
-    const problem = failure as ApiError
-    commentError.value = problem.fieldErrors.body ?? problem.message
+    commentError.value = errorMessage(failure)
   } finally {
     posting.value = false
   }

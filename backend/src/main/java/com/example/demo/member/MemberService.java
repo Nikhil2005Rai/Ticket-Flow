@@ -45,7 +45,7 @@ class MemberService {
 		var caller = access.require(workspaceId, Role.OWNER);
 		Member target = target(workspaceId, memberId);
 		if (!RolePolicy.canChangeRole(caller.role(), target.getRole()) || role == Role.OWNER) {
-			throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Workspace ownership cannot be changed.");
+			throw ApiException.forbidden("Workspace ownership cannot be changed.");
 		}
 		if (target.getRole() != role) {
 			requireIdle(target);
@@ -60,7 +60,7 @@ class MemberService {
 		var caller = access.require(workspaceId, Role.OWNER, Role.ADMIN);
 		Member target = target(workspaceId, memberId);
 		if (!RolePolicy.canManage(caller.role(), target.getRole())) {
-			throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "You cannot change this member's access.");
+			throw ApiException.forbidden("You cannot change this member's access.");
 		}
 		boolean deactivting = !active && target.isActive();
 		if (deactivting) requireIdle(target);

@@ -6,7 +6,7 @@ import Button from 'primevue/button'
 import Menu from 'primevue/menu'
 import Message from 'primevue/message'
 import { useAuthStore } from '@/stores/auth'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -23,7 +23,7 @@ async function logout() {
     await auth.logout()
     await router.replace('/login')
   } catch (failure) {
-    error.value = (failure as ApiError).message
+    error.value = errorMessage(failure)
   } finally {
     pending.value = false
   }

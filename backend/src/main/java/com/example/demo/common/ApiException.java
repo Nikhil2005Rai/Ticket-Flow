@@ -21,6 +21,14 @@ public class ApiException extends RuntimeException {
 		this.fieldErrors = fieldErrors;
 	}
 
+	public static ApiException forbidden(String message) {
+		return new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", message);
+	}
+
+	public static ApiException validation(Map<String, String> fields) {
+		return new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Check the highlighted fields.", fields);
+	}
+
 	public static ApiException invalidField(String field, String message) {
 		return new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message, Map.of(field, message));
 	}

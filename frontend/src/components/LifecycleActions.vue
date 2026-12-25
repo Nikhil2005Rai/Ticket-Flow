@@ -5,7 +5,7 @@ import ConfirmDialog from 'primevue/confirmdialog'
 import Message from 'primevue/message'
 import Textarea from 'primevue/textarea'
 import { useConfirm } from 'primevue/useconfirm'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 import { runTicketAction, type LifecycleAction, type TicketDetail } from '@/api/tickets'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -91,8 +91,7 @@ async function submit(action: LifecycleAction) {
     }
     emit('saved', ticket)
   } catch (failure) {
-    const problem = failure as ApiError
-    error.value = problem.fieldErrors.reason ?? problem.fieldErrors.resolutionSummary ?? problem.message
+    error.value = errorMessage(failure)
   } finally {
     pending.value= undefined
     emit('pending', false)

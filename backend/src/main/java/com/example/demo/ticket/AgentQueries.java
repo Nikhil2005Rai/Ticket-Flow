@@ -91,7 +91,7 @@ public class AgentQueries {
 		Member member = em.find(Member.class, memberId);
 		em.refresh(member);
 		if (!member.isActive() || member.getRole() != Role.AGENT) {
-			throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only active agents can change availability.");
+			throw ApiException.forbidden("Only active agents can change availability.");
 		}
 		member.setAvailable(available);
 	}

@@ -8,7 +8,7 @@ import Skeleton from 'primevue/skeleton'
 import PageHeader from '@/components/PageHeader.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import StatCard from '@/components/StatCard.vue'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 import { getDashboard, type Dashboard } from '@/api/dashboard'
 import type { Workspace } from '@/api/workspaces'
 import { listTickets, type Status, type TicketSummary } from '@/api/tickets'
@@ -93,7 +93,7 @@ async function loadAttention() {
     if(store.current?.id !== id) return
     attention.value = attentionList(critical?.items ?? [], overdue?.items ?? [])
   } catch (failure) {
-    if (store.current?.id === id) attentionError.value = (failure as ApiError).message
+    if (store.current?.id === id) attentionError.value = errorMessage(failure)
   } finally {
     attentionLoading.value = false
   }
@@ -110,7 +110,7 @@ async function load() {
 
     void loadAttention()
   } catch (failure) {
-    if (store.current?.id === id) error.value = (failure as ApiError).message
+    if (store.current?.id === id) error.value = errorMessage(failure)
   } finally {
     loading.value = false
   }

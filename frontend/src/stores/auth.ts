@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { authApi, type Credentials, type User } from '@/api/auth'
-import type { ApiError } from '@/api/client'
+import { apiError } from '@/api/client'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
@@ -12,7 +12,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       user.value = await authApi.me()
     } catch (error) {
-      const { code, message } = error as ApiError
+      const { code, message } = apiError(error)
       if (code !== 'UNAUTHORIZED') startupError.value = message
     }
     ready.value = !startupError.value

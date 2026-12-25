@@ -15,7 +15,7 @@ import TicketFlowLogo from '@/components/TicketFlowLogo.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import UserMenu from '@/components/UserMenu.vue'
 import { createWorkspace, roleLabels } from '@/api/workspaces'
-import type { ApiError } from '@/api/client'
+import { apiError, type ApiError } from '@/api/client'
 import { useRelativeTime } from '@/composables/useRelativeTime'
 import { formatDateTime } from '@/dates'
 import { roleTones, statuses, tones } from '@/statusUi'
@@ -116,7 +116,7 @@ async function create() {
     const created = await createWorkspace(name.value.trim(), description.value.trim())
     await router.push(`/w/${created.slug}/dashboard`)
   } catch (failure) {
-    error.value = failure as ApiError
+    error.value = apiError(failure)
   } finally {
     saving.value = false
   }

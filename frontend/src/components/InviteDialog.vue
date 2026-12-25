@@ -6,7 +6,7 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
 import { invite } from '@/api/invitations'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 import { roleLabels, type MemberRole, type Workspace } from '@/api/workspaces'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -39,8 +39,7 @@ async function generate() {
     link.value = `${window.location.origin}/invite/${result.token}`
     emit('created')
   } catch (failure) {
-    const problem = failure as ApiError
-    error.value = problem.fieldErrors.role ?? problem.message
+    error.value = errorMessage(failure)
   } finally {
     pending.value = false
   }

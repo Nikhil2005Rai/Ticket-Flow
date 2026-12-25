@@ -32,7 +32,7 @@ public class WorkspaceAccess {
 		Member member = members.activeMembership(workspaceId, userId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WORKSPACE_NOT_FOUND", "Workspace not found."));
 		if (allowed.length > 0 && !Arrays.asList(allowed).contains(member.getRole())) {
-			throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "You do not have access to this action.");
+			throw ApiException.forbidden("You do not have access to this action.");
 		}
 		return new MemberContext(workspaceId, member.getId(), userId, member.getRole(), member.isAvailable());
 	}

@@ -1,5 +1,5 @@
 import { ref, shallowRef } from 'vue'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 export function useWorkspaceList<T>(workspaceId: number, fetchRows: (id: number) => Promise<T[]>) {
@@ -18,7 +18,7 @@ export function useWorkspaceList<T>(workspaceId: number, fetchRows: (id: number)
       // A retry or workspace switch can finish before this request.
       if (version === request && store.current?.id === workspaceId) rows.value = result
     } catch (failure) {
-      if (version === request && store.current?.id === workspaceId) error.value = (failure as ApiError).message
+      if (version === request && store.current?.id === workspaceId) error.value = errorMessage(failure)
     } finally {
       if (version === request) loading.value = false
     }

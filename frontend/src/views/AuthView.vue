@@ -6,7 +6,7 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import PageHeader from '@/components/PageHeader.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
-import type { ApiError } from '@/api/client'
+import { apiError, type ApiError } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps<{ mode: 'login' | 'register' }>()
@@ -48,7 +48,7 @@ async function submit() {
     }
     await router.replace(destination.value)
   } catch (failure) {
-    error.value = failure as ApiError
+    error.value = apiError(failure)
   } finally {
     pending.value = false
   }

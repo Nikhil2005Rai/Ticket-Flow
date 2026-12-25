@@ -5,7 +5,7 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Textarea from 'primevue/textarea'
-import type { ApiError } from '@/api/client'
+import { apiError, type ApiError } from '@/api/client'
 import { roleLabels, updateWorkspace, type Workspace } from '@/api/workspaces'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -49,7 +49,7 @@ async function save() {
     description.value = updated.description ?? ''
     saved.value = true
   } catch (failure) {
-    if (store.current?.id === id) error.value = failure as ApiError
+    if (store.current?.id === id) error.value = apiError(failure)
   } finally {
     saving.value = false
   }

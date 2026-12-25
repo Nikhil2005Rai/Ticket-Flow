@@ -7,7 +7,7 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
 import Textarea from 'primevue/textarea'
-import type { ApiError } from '@/api/client'
+import { apiError, type ApiError } from '@/api/client'
 import { listMembers, type Member } from '@/api/members'
 import { runTicketAction, type AssignmentAction, type TicketDetail } from '@/api/tickets'
 import { assignmentLabels } from '@/statusUi'
@@ -51,7 +51,7 @@ async function save() {
     const updatedTickt = await runTicketAction(props.workspaceId, props.ticket.id, props.action, input)
     if (props.workspaceId === store.current?.id) emit('saved', updatedTickt)
   } catch (failure) {
-    error.value = failure as ApiError
+    error.value = apiError(failure)
   } finally {
     saving.value = false
   }

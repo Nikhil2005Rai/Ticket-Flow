@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { listWorkspaces, type WorkspaceListItem } from '@/api/workspaces'
 import type { Membership } from '@/api/members'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 import { useAuthStore } from './auth'
 
 export const useWorkspaceStore = defineStore('workspace', () => {
@@ -35,7 +35,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       const joinedWorkspces = await listWorkspaces()
       if (id === request) items.value = joinedWorkspces
     } catch (failure) {
-      if (id === request) error.value = (failure as ApiError).message
+      if (id === request) error.value = errorMessage(failure)
     } finally {
       if (id === request) loading.value = false
     }

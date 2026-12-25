@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import type { ApiError } from '@/api/client'
+import { apiError } from '@/api/client'
 import { myMembership, type Membership } from '@/api/members'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -64,7 +64,7 @@ export function useAssignmentWatcher(){
         notifyChange(prevTiket, me.currentTicket)
       } catch (failure) {
         if(signal.aborted || agentWorkspace.value !== id) return
-        const problem = failure as ApiError
+        const problem = apiError(failure)
         if (problem.code === 'WORKSPACE_NOT_FOUND') void store.load(store.current?.slug)
         else if (!store.membership) pollError.value = problem.message
       }

@@ -13,7 +13,7 @@ import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import { useConfirm } from 'primevue/useconfirm'
 import InviteDialog from '@/components/InviteDialog.vue'
-import type { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/client'
 import { listInvitations, revoke, type Invitation } from '@/api/invitations'
 import { roleLabels, type Workspace } from '@/api/workspaces'
 import { useWorkspaceList } from '@/composables/useWorkspaceList'
@@ -36,7 +36,7 @@ async function removeLink(invitation: Invitation) {
       await load()
     }
   } catch (failure) {
-    error.value = (failure as ApiError).message
+    error.value = errorMessage(failure)
   } finally {
     pending.value = false
   }

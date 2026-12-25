@@ -48,7 +48,7 @@ class TicketService {
 		MemberContext caller = access.require(workspaceId);
 		boolean agent = caller.role() == Role.AGENT;
 		if (agent && filter.view().equals("queue")) {
-			throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only owners and admins can view the queue.");
+			throw ApiException.forbidden("Only owners and admins can view the queue.");
 		}
 		// filter aur list dono me same time lo warna beech me ticket overdue ho sakta hai
 		Instant now= Instant.now();
@@ -87,7 +87,7 @@ class TicketService {
 		boolean manager= caller.role() != Role.AGENT;
 		Ticket ticket = tickets.require(caller,id, true);
 		if (TicketStateMachine.requiresOtherRole(manager, action)) {
-			throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "You cannot perform this action.");
+			throw ApiException.forbidden("You cannot perform this action.");
 		}
 		String next = TicketStateMachine.transition(ticket.status, action).orElseThrow(() ->
 				new ApiException(HttpStatus.CONFLICT, "INVALID_TRANSITION", "This action is not available for the ticket."));
@@ -184,7 +184,7 @@ class TicketService {
 			if (year < 1000 || year > 9999) errors.put("dueAt", "Choose a year from 1000 through 9999.");
 		}
 		if (!errors.isEmpty()) {
-			throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Check the highlighted fields.", errors);
+			throw ApiException.validation(errors);
 		}
 	}
 
