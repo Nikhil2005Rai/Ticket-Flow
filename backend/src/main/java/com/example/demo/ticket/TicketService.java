@@ -9,19 +9,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.example.demo.category.CategoryService;
 import com.example.demo.common.ApiException;
 import com.example.demo.common.MemberContext;
 import com.example.demo.common.WorkspaceAccess;
 import com.example.demo.member.MemberRepository;
 import com.example.demo.member.Role;
-import jakarta.validation.Validator;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
-import org.springframework.transaction.annotation.Transactional;
+import com.example.demo.ticket.TicketView.Detail;
+import com.example.demo.ticket.TicketView.Event;
+import com.example.demo.ticket.TicketView.Page;
+import com.example.demo.ticket.TicketView.Summary;
 
-import static com.example.demo.ticket.TicketView.*;
+import jakarta.validation.Validator;
 
 @Service
 @Transactional(readOnly = true)
@@ -177,7 +181,7 @@ class TicketService {
 			errors.putIfAbsent(violation.getPropertyPath().toString(),violation.getMessage());
 		}
 		if (exceedsTextLimit(input.description())) {
-			errors.put("description", "Description exceeds 65,535 UTF-8 bytes.");
+			errors.put("description", "Description overflow");
 		}
 		if(input.dueAt() != null) {
 			int year = input.dueAt().atZone(ZoneOffset.UTC).getYear();

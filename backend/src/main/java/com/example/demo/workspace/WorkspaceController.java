@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -50,5 +51,11 @@ class WorkspaceController {
 	@PatchMapping("/{workspaceId}")
 	WorkspaceView edit(@PathVariable long workspaceId, @Valid @RequestBody EditWorkspace request) {
 		return service.edit(workspaceId, request.name(), request.description());
+	}
+
+	@DeleteMapping("/{workspaceId}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(@PathVariable long workspaceId) {
+		service.delete(workspaceId);
 	}
 }

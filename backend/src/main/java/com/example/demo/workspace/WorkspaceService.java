@@ -3,6 +3,7 @@ package com.example.demo.workspace;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,14 +23,16 @@ class WorkspaceService {
 	private final UserRepository users;
 	private final WorkspaceAccess access;
 	private final WorkspaceHubQueries hub;
+	private final EntityManager em;
 
 	WorkspaceService(WorkspaceRepository workspaces, MemberRepository members,
-			UserRepository users, WorkspaceAccess access, WorkspaceHubQueries hub) {
+			UserRepository users, WorkspaceAccess access, WorkspaceHubQueries hub, EntityManager em) {
 		this.workspaces = workspaces;
 		this.members = members;
 		this.users = users;
 		this.access = access;
 		this.hub = hub;
+		this.em = em;
 	}
 
 	List<WorkspaceListItem> list() {
@@ -61,6 +64,18 @@ class WorkspaceService {
 		Workspace workspace = workspaces.findById(workspaceId).orElseThrow();
 		workspace.update(name, description);
 		return WorkspaceView.of(workspace, caller.role(), caller.available());
+	}
+
+	@Transactional
+	void delete(long id) {
+		access.require(id, Role.OWNER);
+		// pehle events hatao phir tickets, user ka account dusre workspaces me bhi ho sakta hai
+		em.createQuery("delete from TicketEvent where workspaceId = :id").setParameter("id", id).executeUpdate();
+		em.createQuery("delete from Ticket where workspaceId = :id").setParameter("id", id).executeUpdate();
+		em.createQuery("delete from Category where workspaceId = :id").setParameter("id", id).executeUpdate();
+		em.createQuery("delete from Invitation where workspace.id = :id").setParameter("id", id).executeUpdate();
+		em.createQuery("delete from Member where workspace.id = :id").setParameter("id", id).executeUpdate();
+		workspaces.deleteById(id);
 	}
 
 	private String slug(String name) {

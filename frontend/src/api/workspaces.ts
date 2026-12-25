@@ -40,3 +40,7 @@ export async function updateWorkspace(id: number, name: string, description: str
   const response = await api.patch<Workspace>(`/workspaces/${id}`, { name, description })
   return response.data
 }
+
+export async function deleteWorkspace(id: number) {
+  await api.delete(`/workspaces/${id}`)
+}

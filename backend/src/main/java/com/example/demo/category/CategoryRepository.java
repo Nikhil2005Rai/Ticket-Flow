@@ -16,6 +16,9 @@ interface CategoryRepository extends JpaRepository<Category, Long> {
 			""")
 	List<Category> list(long workspaceId, boolean includeInactive);
 
+	@Query("select count(t) > 0 from Ticket t where t.workspaceId = :workspaceId and t.category.id = :id")
+	boolean hasTickets(long workspaceId, long id);
+
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Category> findByWorkspaceIdAndId(long workspaceId, long id);
 

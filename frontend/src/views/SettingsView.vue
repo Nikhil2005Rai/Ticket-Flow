@@ -1,16 +1,23 @@
 <script setup lang="ts">
 import PageHeader from '@/components/PageHeader.vue'
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
+import ConfirmDialog from 'primevue/confirmdialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Textarea from 'primevue/textarea'
-import { apiError, type ApiError } from '@/api/client'
-import { roleLabels, updateWorkspace, type Workspace } from '@/api/workspaces'
+import { useConfirm } from 'primevue/useconfirm'
+import { apiError, errorMessage, type ApiError } from '@/api/client'
+import { deleteWorkspace, roleLabels, updateWorkspace, type Workspace } from '@/api/workspaces'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 const props = defineProps<{ workspace: Workspace }>()
 const store = useWorkspaceStore()
+const router = useRouter()
+const confirm = useConfirm()
+const deleting = ref(false)
+const deleteError = ref('')
 const name = ref(props.workspace.name)
 const description = ref(props.workspace.description ?? '')
 const saving = ref(false)
@@ -36,7 +43,7 @@ async function copyUrl() {
 }
 
 async function save() {
-  if (saving.value || !changed.value || !name.value.trim()) return
+  if (saving.value || deleting.value || !changed.value || !name.value.trim()) return
   const id = props.workspace.id
   saving.value = true
   saved.value = false
@@ -53,6 +60,31 @@ async function save() {
   } finally {
     saving.value = false
   }
+}
+
+function confirmDelete() {
+  const { id, name } = props.workspace
+  confirm.require({
+    header: 'Delete workspace?',
+    message: `Permanently delete “${name}” for everyone? All tickets, activity history, categories, invitations and memberships will be lost. This cannot be undone.`,
+    defaultFocus: 'reject',
+    rejectLabel: 'Cancel',
+    rejectProps: { severity: 'secondary', outlined: true },
+    acceptLabel: 'Delete workspace',
+    acceptProps: { severity: 'danger' },
+    accept: async () => {
+      deleting.value = true
+      deleteError.value = ''
+      try {
+        await deleteWorkspace(id)
+        if (store.current?.id === id) await router.replace('/workspaces')
+      } catch (failure) {
+        deleteError.value = errorMessage(failure)
+      } finally {
+        deleting.value = false
+      }
+    },
+  })
 }
 </script>
 
@@ -75,7 +107,7 @@ async function save() {
         <Message v-if="error?.fieldErrors.description" severity="error" variant="simple">{{ error.fieldErrors.description }}</Message>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <Button type="submit" label="Save changes" :loading="saving" :disabled="saving || !changed || !name.trim()" />
+        <Button type="submit" label="Save changes" :loading="saving" :disabled="saving || deleting || !changed || !name.trim()" />
         <span role="status" class="text-muted-copy">{{ saved ? 'Changes saved.' : '' }}</span>
       </div>
     </form>
@@ -92,6 +124,13 @@ async function save() {
         <dt class="text-muted-copy">Your role</dt>
         <dd>{{ roleLabels[workspace.role] }}</dd>
       </dl>
+    </section>
+    <section class="mt-5 grid justify-items-start gap-3 rounded-md border border-border bg-surface p-5">
+      <h2 class="text-sm font-semibold">Delete workspace</h2>
+      <p class="text-muted-copy">Permanently remove this workspace and its tickets for everyone. User accounts will stay intact.</p>
+      <Message v-if="deleteError" severity="error">{{ deleteError }}</Message>
+      <Button label="Delete workspace" severity="danger" outlined :loading="deleting" :disabled="saving || deleting" @click="confirmDelete" />
+      <ConfirmDialog class="mx-4 max-w-md rounded-md shadow-sm" />
     </section>
   </div>
 </template>

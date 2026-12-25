@@ -5,13 +5,15 @@ import EmptyState from '@/components/EmptyState.vue'
 import { ref } from 'vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
+import ConfirmDialog from 'primevue/confirmdialog'
 import DataTable from 'primevue/datatable'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
-import { createCategory, editCategory, listCategories, type Category } from '@/api/categories'
+import { useConfirm } from 'primevue/useconfirm'
+import { createCategory, deleteCategory, editCategory, listCategories, type Category } from '@/api/categories'
 import { apiError, type ApiError } from '@/api/client'
 import type { Workspace } from '@/api/workspaces'
 import CategoryLabel from '@/components/CategoryLabel.vue'
@@ -20,6 +22,7 @@ import { useWorkspaceStore } from '@/stores/workspace'
 
 const props = defineProps<{ workspace: Workspace }>()
 const store = useWorkspaceStore()
+const confirm = useConfirm()
 const { rows, loading, error, load } = useWorkspaceList(props.workspace.id, id => listCategories(id, true))
 const visible = ref(false)
 const saving = ref(false)
@@ -62,14 +65,32 @@ async function save() {
   }
 }
 
-async function toggle(category: Category) {
+function confirmDelete(category: Category) {
+  confirm.require({
+    header: 'Delete category?',
+    message: `Delete “${category.name}” permanently? Categories used by tickets can only be deactivated.`,
+    defaultFocus: 'reject',
+    rejectLabel: 'Cancel',
+    rejectProps: { severity: 'secondary', outlined: true },
+    acceptLabel: 'Delete',
+    acceptProps: { severity: 'danger' },
+    accept: () => changeCategory(category, 'delete'),
+  })
+}
+
+async function changeCategory(category: Category, action: 'toggle' | 'delete') {
   if (saving.value) return
   const id = props.workspace.id
   saving.value = true
   error.value = ''
   try {
-    const updated = await editCategory(id, category.id, { active: !category.active })
-    if (store.current?.id === id) rows.value = rows.value.map((row) => row.id === updated.id ? updated : row)
+    if (action === 'delete') {
+      await deleteCategory(id, category.id)
+      rows.value = rows.value.filter(row => row.id !== category.id)
+    } else {
+      const updated = await editCategory(id, category.id, { active: !category.active })
+      if (store.current?.id === id) rows.value = rows.value.map((row) => row.id === updated.id ? updated : row)
+    }
   } catch (failure) {
     error.value = apiError(failure).message
   } finally {
@@ -87,6 +108,7 @@ void load()
         <Button v-if="rows.length" label="Add category" icon="pi pi-plus" :disabled="saving || loading" @click="open()" />
       </template>
     </PageHeader>
+    <ConfirmDialog class="mx-4 max-w-md rounded-md shadow-sm" />
     <div v-if="error" class="flex flex-wrap items-center gap-3">
       <Message severity="error">{{ error }}</Message>
       <Button label="Reload" severity="secondary" outlined :disabled="loading || saving" @click="load" />
@@ -128,8 +150,9 @@ void load()
             <Button label="Edit" size="small" severity="secondary" outlined :disabled="saving || loading" @click="open(data)" />
             <Button
               :label="data.active ? 'Deactivate' : 'Reactivate'"
-              size="small" severity="secondary" outlined :disabled="saving || loading" @click="toggle(data)"
+              size="small" severity="secondary" outlined :disabled="saving || loading" @click="changeCategory(data, 'toggle')"
             />
+            <Button label="Delete" size="small" severity="danger" text :disabled="saving || loading" @click="confirmDelete(data)" />
           </div>
         </template>
       </Column>

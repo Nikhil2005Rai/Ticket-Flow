@@ -30,3 +30,7 @@ export async function editCategory(workspaceId: number, id: number, input: Parti
   const response = await api.patch<Category>(`/workspaces/${workspaceId}/categories/${id}`, input)
   return response.data
 }
+
+export async function deleteCategory(workspaceId: number, id: number) {
+  await api.delete(`/workspaces/${workspaceId}/categories/${id}`)
+}

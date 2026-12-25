@@ -8,6 +8,7 @@ import com.example.demo.common.WorkspaceAccess;
 import com.example.demo.member.Role;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -44,6 +45,17 @@ public class CategoryService {
 		category.update(request.name(), request.color(), request.description(), request.active());
 
 		return categories.saveAndFlush(category).view();
+	}
+
+	@Transactional(isolation = Isolation.READ_COMMITTED)
+	void delete(long workspaceId, long id) {
+		access.require(workspaceId, Role.OWNER, Role.ADMIN);
+		Category category = categories.findByWorkspaceIdAndId(workspaceId,id).orElseThrow(this::missing);
+		if (categories.hasTickets(workspaceId, id)) {
+			throw new ApiException(HttpStatus.CONFLICT, "CATEGORY_IN_USE",
+					"Tickets use this category. You can deactivate it instead.");
+		}
+		categories.delete(category);
 	}
 
 	// ticket save hone se pehle koi category deactivate na kar de, isliye lock
