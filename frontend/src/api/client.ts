@@ -4,7 +4,6 @@ export interface ApiError {
   code: string
   message: string
   fieldErrors: Record<string, string>
-  requestId: string
 }
 
 export function apiError(error: unknown): ApiError {
@@ -15,15 +14,13 @@ export function apiError(error: unknown): ApiError {
     code: 'NETWORK_ERROR',
     message: 'Could not reach TicketFlow. Check your connection and try again.',
     fieldErrors: {},
-    requestId: '',
   }
 }
 
 export const api = axios.create({
   baseURL: '/api',
   withCredentials: true,
-  xsrfCookieName: 'XSRF-TOKEN',
-  xsrfHeaderName: 'X-XSRF-TOKEN',
+  withXSRFToken: false,
 })
 
 export function handleUnauthorized(onUnauthorized: () => void) {
