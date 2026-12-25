@@ -3,13 +3,13 @@ import AuthShowcase from '@/components/AuthShowcase.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import TicketFlowLogo from '@/components/TicketFlowLogo.vue'
 
-defineProps<{ login?: boolean }>()
+defineProps<{ artwork?: boolean }>()
 </script>
 
 <template>
   <main class="grid min-h-screen bg-page text-sm text-text lg:grid-cols-2">
     <aside
-      v-if="login" aria-hidden="true"
+      v-if="artwork" aria-hidden="true"
       class="hidden bg-sidebar bg-[url('/LoginPage.png')] bg-cover [background-position:55%_35%] lg:block dark:bg-[url('/LoginPage-dark.png')]"
     ></aside>
     <aside v-else class="hidden place-items-center bg-sidebar p-12 text-nav lg:grid dark:border-r dark:border-border">
@@ -25,7 +25,7 @@ defineProps<{ login?: boolean }>()
       <ThemeToggle class="absolute top-4 right-4" />
       <div class="w-full max-w-sm">
         <div class="mb-5 flex items-center justify-center gap-2 font-semibold"
-          :class="login ? 'lg:absolute lg:top-5 lg:left-6 lg:text-base' : 'lg:hidden'">
+          :class="artwork ? 'lg:absolute lg:top-5 lg:left-6 lg:text-base' : 'lg:hidden'">
           <TicketFlowLogo /> TicketFlow
         </div>
         <section class="auth-card rounded-md border border-border bg-surface p-5">

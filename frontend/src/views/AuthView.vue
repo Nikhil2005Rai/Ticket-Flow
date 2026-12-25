@@ -56,7 +56,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout :login="!registering">
+  <AuthLayout artwork>
     <PageHeader
       :title="registering ? 'Create your account' : 'Log in to TicketFlow'"
       :subtitle="registering ? 'Use your work email to get started.' : 'Sign in to access your workspaces.'"
