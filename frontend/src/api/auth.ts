@@ -12,9 +12,6 @@ export interface Credentials {
 }
 
 export const authApi = {
-  async csrf() {
-    await api.get<void>('/auth/csrf')
-  },
   async me() {
     const response = await api.get<User>('/auth/me')
     return response.data

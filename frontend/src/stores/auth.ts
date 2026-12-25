@@ -10,16 +10,12 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function restoreSession() {
     try {
-      await authApi.csrf()
       user.value = await authApi.me()
     } catch (error) {
-      const failure = error as ApiError
-      if (failure.code !== 'UNAUTHORIZED') {
-        startupError.value = failure.message
-        return
-      }
+      const { code, message } = error as ApiError
+      if (code !== 'UNAUTHORIZED') startupError.value = message
     }
-    ready.value = true
+    ready.value = !startupError.value
   }
 
   async function login(credentials: Credentials) {
