@@ -28,6 +28,10 @@ class TicketEvents {
 		return events.save(new TicketEvent(caller.workspaceId(), id, actor, type, payload));
 	}
 
+	void deleteForTicket(long workspaceId, long ticketId) {
+		events.deleteForTicket(workspaceId, ticketId);
+	}
+
 	TicketView.Event comment(MemberContext caller, long id, String body) {
 		var event = append(caller, id, "COMMENT_ADDED", Map.of("body", body));
 		return view(event, null, null);

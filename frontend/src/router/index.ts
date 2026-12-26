@@ -77,6 +77,7 @@ const router = createRouter({
         { path: 'invitations', component: InvitationsView },
       ],
     },
+    { path: '/:pathMatch(.*)*', component: () => import('@/views/NotFoundView.vue') },
   ],
 })
 

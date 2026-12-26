@@ -46,6 +46,7 @@ final class TicketStateMachine {
 		for (String action : manager ? MANAGER : AGENT) {
 			if (transition(status, action).isPresent()) allowedActons.add(action);
 		}
+		if (manager) allowedActons.add("delete");
 		return allowedActons;
 	}
 }

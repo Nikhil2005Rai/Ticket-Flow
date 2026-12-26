@@ -69,6 +69,14 @@ class TicketService {
 		return ticket.detail(caller.role() != Role.AGENT);
 	}
 
+	@Transactional
+	void delete(long workspaceId, long id) {
+		var caller = access.require(workspaceId, Role.OWNER, Role.ADMIN);
+		Ticket ticket = tickets.require(caller, id, true);
+		events.deleteForTicket(workspaceId, id);
+		tickets.delete(ticket);
+	}
+
 	Page<Event> events(long workspaceId, long id, int page, int size) {
 		var caller = access.require(workspaceId);
 		tickets.require(caller,id, false);

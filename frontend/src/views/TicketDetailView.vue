@@ -5,12 +5,14 @@ import UserAvatar from '@/components/UserAvatar.vue'
 import { computed, nextTick, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
+import ConfirmDialog from 'primevue/confirmdialog'
 import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
+import { useConfirm } from 'primevue/useconfirm'
 import { errorMessage } from '@/api/client'
-import { addComment, getTicket, listEvents, type AssignmentAction, type TicketDetail, type TicketEvent } from '@/api/tickets'
+import { addComment, deleteTicket, getTicket, listEvents, type AssignmentAction, type TicketDetail, type TicketEvent } from '@/api/tickets'
 import type { Workspace } from '@/api/workspaces'
 import AssignmentDialog from '@/components/AssignmentDialog.vue'
 import CategoryLabel from '@/components/CategoryLabel.vue'
@@ -25,6 +27,7 @@ const relativeTime = useRelativeTime()
 const props = defineProps<{ workspace: Workspace }>()
 const route = useRoute()
 const router= useRouter()
+const confirm = useConfirm()
 const store = useWorkspaceStore()
 const workspaceId = props.workspace.id
 const ticketId =  Number(route.params.id)
@@ -41,7 +44,9 @@ const changing = ref(false)
 const comment = ref('')
 const posting = ref(false)
 const commentError = ref('')
-const busy = computed(() => changing.value || posting.value)
+const deleting = ref(false)
+const deleteError = ref('')
+const busy = computed(() => changing.value || posting.value || deleting.value)
 const error= ref('')
 const historyError = ref('')
 const nextPage = ref(0)
@@ -159,6 +164,31 @@ async function postComment() {
   }
 }
 
+function confirmDelete() {
+  confirm.require({
+    header: `Delete ticket #${ticketId}?`,
+    message: 'This permanently removes the ticket, all comments and its activity history. This cannot be undone.',
+    defaultFocus: 'reject',
+    rejectLabel: 'Cancel',
+    rejectProps: { severity: 'secondary', outlined: true },
+    acceptLabel: 'Delete ticket',
+    acceptProps: { severity: 'danger' },
+    accept: async () => {
+      const path = route.path
+      deleting.value= true
+      deleteError.value = ''
+      try {
+        await deleteTicket(workspaceId, ticketId)
+        if (route.path === path) await router.replace(back.value)
+      } catch (failure) {
+        deleteError.value = errorMessage(failure)
+      } finally {
+        deleting.value = false
+      }
+    },
+  })
+}
+
 function saved(result: TicketDetail) {
   if (props.workspace.role === 'AGENT' && !result.assignee) {
     void router.replace(back.value)
@@ -270,7 +300,7 @@ void load()
               :icon="action === 'unassign' ? 'pi pi-user-minus' : 'pi pi-user-plus'" @click="assignment = action"
             />
           </div>
-          <LifecycleActions :workspace-id="workspaceId" :ticket="ticket" :disabled="posting"
+          <LifecycleActions :workspace-id="workspaceId" :ticket="ticket" :disabled="posting || deleting"
             @pending="changing = $event" @saved="saved" />
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center border-t border-border pt-4 gap-x-4 gap-y-3 wrap-anywhere [&_dt]:text-muted-copy">
             <dt>Category</dt><dd><CategoryLabel :category="ticket.category" /></dd>
@@ -291,6 +321,12 @@ void load()
               </template>
             </template>
           </dl>
+          <div v-if="ticket.allowedActions.includes('delete')" class="grid justify-items-start gap-2 border-t border-border pt-4">
+            <Message v-if="deleteError" severity="error">{{ deleteError }}</Message>
+            <Button label="Delete ticket" icon="pi pi-trash" severity="danger" outlined
+              :loading="deleting" :disabled="busy" @click="confirmDelete" />
+            <ConfirmDialog class="mx-4 max-w-md rounded-md shadow-sm" />
+          </div>
         </aside>
       </div>
       <TicketDialog v-if="editing" :workspace="workspace" :ticket="ticket" @close="editing = false" @saved="saved" />

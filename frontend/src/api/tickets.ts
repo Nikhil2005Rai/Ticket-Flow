@@ -59,7 +59,7 @@ export interface TicketSummary {
 
 export type AssignmentAction = 'assign' | 'unassign' | 'reassign'
 export type LifecycleAction = 'accept' | 'decline' | 'start' | 'hold' | 'resume' | 'resolve' | 'close' | 'reopen'
-export type TicketAction = 'edit' | 'comment' | AssignmentAction | LifecycleAction
+export type TicketAction = 'edit' | 'delete' | 'comment' | AssignmentAction | LifecycleAction
 
 export interface TicketDetail extends TicketSummary {
   description: string
@@ -114,6 +114,10 @@ export async function createTicket(workspaceId: number, input: TicketInput) {
 export async function editTicket(workspaceId: number, id: number, input: Partial<TicketInput>) {
   const response = await api.patch<TicketDetail>(`/workspaces/${workspaceId}/tickets/${id}`, input)
   return response.data
+}
+
+export async function deleteTicket(workspaceId: number, id: number) {
+  await api.delete(`/workspaces/${workspaceId}/tickets/${id}`)
 }
 
 export async function runTicketAction(workspaceId: number, id: number, action: AssignmentAction | LifecycleAction,

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -50,6 +51,12 @@ class TicketController {
 	@PatchMapping("/{id}")
 	Detail edit(@PathVariable long workspaceId, @PathVariable long id, @RequestBody TicketPatch patch){
 		return service.edit(workspaceId, id, patch);
+	}
+
+	@DeleteMapping("/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(@PathVariable long workspaceId, @PathVariable long id) {
+		service.delete(workspaceId,id);
 	}
 
 	@PostMapping("/{id}/comments")

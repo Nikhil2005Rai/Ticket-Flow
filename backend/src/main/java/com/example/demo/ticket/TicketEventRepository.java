@@ -6,9 +6,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 interface TicketEventRepository extends JpaRepository<TicketEvent, Long> {
+
+	@Modifying
+	@Query("delete from TicketEvent where workspaceId = :workspaceId and ticketId = :ticketId")
+	void deleteForTicket(long workspaceId, long ticketId);
 
 	@EntityGraph(attributePaths = "actor.user")
 	@Query("""
