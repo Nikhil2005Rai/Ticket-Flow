@@ -57,7 +57,11 @@ const router = createRouter({
           path: '', 
           redirect: { 
             name: 'dashboard' } },
-        { path: 'dashboard', name: 'dashboard', component: () => import('@/views/DashboardView.vue') },
+        {
+          path: 'dashboard',
+          name: 'dashboard',
+          component: () => import('@/views/DashboardView.vue'),
+        },
         { 
           path: 'settings', 
           component: () => import('@/views/SettingsView.vue')
@@ -71,7 +75,11 @@ const router = createRouter({
           component: ticketsView 
         },
         { path: 'my-tickets', name: 'my-tickets', component: ticketsView },
-        { path: 'tickets/:id(\\d+)', name: 'ticket-detail', component: () => import('@/views/TicketDetailView.vue') },
+        {
+          path: 'tickets/:id(\\d+)',
+          name: 'ticket-detail',
+          component: () => import('@/views/TicketDetailView.vue'),
+        },
         { path: 'categories', component: () => import('@/views/CategoriesView.vue') },
         { path: 'members', component: MembersView },
         { path: 'invitations', component: InvitationsView },
@@ -98,7 +106,7 @@ export function setupAuth() {
   })
 
   const session = auth.restoreSession()
-  router.beforeEach(async to => {
+  router.beforeEach(async (to) => {
     await session
     if (to.meta.requiresAuth && !auth.user) return loginPage(to.fullPath)
     if (auth.user && (to.path === '/login' || to.path === '/register')) return '/workspaces'

@@ -41,11 +41,22 @@ const saving = ref(false)
 const error = ref<ApiError | null>(null)
 const fields = computed(() => error.value?.fieldErrors ?? {})
 
+function startOfToday() {
+  const date= new Date()
+  date.setHours(0,0, 0, 0)
+  return date
+}
+
+const today = ref(startOfToday())
 const originalDue = original?.dueAt ?? null
+// purani due date nikal gayi ho tab bhi title edit kar sakte hain
 const unchangedDue = computed(() => originalDue !== null && form.due?.getTime() === Date.parse(originalDue))
+const pastDate = computed(() => form.due && form.due < today.value && !unchangedDue.value)
 
 async function save() {
   if (saving.value || !form.categoryId) return
+  today.value = startOfToday()
+  if (pastDate.value) return
   saving.value =  true
   error.value = null
   try {
@@ -132,10 +143,12 @@ void load()
         <label for="ticket-due" class="font-medium">Due date and time <span class="font-normal text-muted-copy">(optional)</span></label>
         <DatePicker
           input-id="ticket-due" v-model="form.due" show-time hour-format="12" show-clear show-icon
-          date-format="dd M yy" :manual-input="false" placeholder="No due date" :invalid="!!fields.dueAt"
+          :min-date="today" @show="today = startOfToday()"
+          date-format="dd M yy" :manual-input="false" placeholder="No due date" :invalid="!!pastDate || !!fields.dueAt"
           class="min-w-0" input-class="min-w-0"
         />
-        <Message v-if="fields.dueAt" severity="error" variant="simple">{{ fields.dueAt }}</Message>
+        <Message v-if="pastDate" severity="error" variant="simple">Choose today or a future date.</Message>
+        <Message v-else-if="fields.dueAt" severity="error" variant="simple">{{ fields.dueAt }}</Message>
         <p v-else class="text-xs text-muted-copy">Enter the deadline in your local time.</p>
       </div>
       <div class="flex justify-end gap-2 sm:col-span-2">
