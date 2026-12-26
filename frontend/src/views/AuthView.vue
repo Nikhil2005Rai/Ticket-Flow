@@ -6,7 +6,8 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import PageHeader from '@/components/PageHeader.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
-import { apiError, type ApiError } from '@/api/client'
+import { apiError } from '@/api/client'
+import type { ApiError } from '@/types/common'
 import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps<{ mode: 'login' | 'register' }>()

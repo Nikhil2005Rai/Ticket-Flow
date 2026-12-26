@@ -6,13 +6,15 @@ import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'
 import PageHeader from '@/components/PageHeader.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
-import { apiError, type ApiError } from '@/api/client'
-import { acceptInvitation, previewInvitation, type Preview } from '@/api/invitations'
+import { apiError } from '@/api/client'
+import { acceptInvitation, previewInvitation } from '@/api/invitations'
 import { roleLabels } from '@/api/workspaces'
+import type { ApiError } from '@/types/common'
+import type { InvitationPreview } from '@/types/invitation'
 
 const props = defineProps<{ token: string }>()
 const router = useRouter()
-const preview = ref<Preview | null>(null)
+const preview = ref<InvitationPreview | null>(null)
 const pending = ref(false)
 const error = ref<ApiError | null>(null)
 

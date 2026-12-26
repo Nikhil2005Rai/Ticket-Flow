@@ -7,7 +7,8 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import { invite } from '@/api/invitations'
 import { errorMessage } from '@/api/client'
-import { roleLabels, type MemberRole, type Workspace } from '@/api/workspaces'
+import { roleLabels } from '@/api/workspaces'
+import type { MemberRole, Workspace } from '@/types/workspace'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 const props = defineProps<{ workspace: Workspace }>()

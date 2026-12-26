@@ -1,8 +1,9 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { listWorkspaces, type WorkspaceListItem } from '@/api/workspaces'
-import type { Membership } from '@/api/members'
+import { listWorkspaces } from '@/api/workspaces'
 import { errorMessage } from '@/api/client'
+import type { Membership } from '@/types/member'
+import type { WorkspaceListItem } from '@/types/workspace'
 import { useAuthStore } from './auth'
 
 export const useWorkspaceStore = defineStore('workspace', () => {

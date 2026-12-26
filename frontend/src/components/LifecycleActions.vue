@@ -6,7 +6,8 @@ import Message from 'primevue/message'
 import Textarea from 'primevue/textarea'
 import { useConfirm } from 'primevue/useconfirm'
 import { errorMessage } from '@/api/client'
-import { runTicketAction, type LifecycleAction, type TicketDetail } from '@/api/tickets'
+import { runTicketAction } from '@/api/tickets'
+import type { LifecycleAction, TicketDetail } from '@/types/ticket'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 const props = defineProps<{ ticket: TicketDetail; workspaceId: number; disabled?: boolean }>()

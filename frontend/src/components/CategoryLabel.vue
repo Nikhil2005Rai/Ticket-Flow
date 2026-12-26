@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Category } from '@/api/categories'
+import type { Category } from '@/types/category'
 
 defineProps<{ category: Pick<Category, 'name' | 'color'> }>()
 </script>

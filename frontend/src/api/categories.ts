@@ -1,18 +1,5 @@
 import { api } from './client'
-
-export interface CategoryInput {
-  name: string
-  color: string
-  description: string
-}
-
-export interface Category {
-  id: number
-  name: string
-  color: string
-  description: string | null
-  active: boolean
-}
+import type { Category, CategoryInput, CategoryUpdate } from '@/types/category'
 
 export async function listCategories(workspaceId: number, includeInactive = false) {
   const response = await api.get<Category[]>(`/workspaces/${workspaceId}/categories`, {
@@ -26,7 +13,7 @@ export async function createCategory(workspaceId: number, input: CategoryInput) 
   return response.data
 }
 
-export async function editCategory(workspaceId: number, id: number, input: Partial<CategoryInput & { active: boolean }>) {
+export async function editCategory(workspaceId: number, id: number, input: CategoryUpdate) {
   const response = await api.patch<Category>(`/workspaces/${workspaceId}/categories/${id}`, input)
   return response.data
 }

@@ -1,22 +1,6 @@
 import { api } from './client'
-import type { TicketSummary } from './tickets'
-import type { MemberRole, Role } from './workspaces'
-
-export interface Member {
-  id: number
-  userId: number
-  name: string
-  email: string
-  role: Role
-  active: boolean
-  available: boolean
-  joinedAt: string
-  currentTicket: { id: number; title: string } | null
-}
-
-export interface Membership extends Pick<Member, 'id' | 'role' | 'available' | 'active'> {
-  currentTicket: Pick<TicketSummary, 'id' | 'title' | 'status'> | null
-}
+import type { Member, Membership } from '@/types/member'
+import type { MemberRole } from '@/types/workspace'
 
 export async function listMembers(workspaceId: number, assignable = false) {
   const response = await api.get<Member[]>(`/workspaces/${workspaceId}/members`, { params: { assignable } })

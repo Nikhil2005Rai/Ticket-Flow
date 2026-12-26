@@ -1,15 +1,5 @@
 import { api } from './client'
-
-export interface User {
-  id: number
-  name: string
-  email: string
-}
-
-export interface Credentials {
-  email: string
-  password: string
-}
+import type { Credentials, Registration, User } from '@/types/auth'
 
 export const authApi = {
   async me() {
@@ -20,7 +10,7 @@ export const authApi = {
     const response = await api.post<User>('/auth/login', credentials)
     return response.data
   },
-  async register(details: Credentials & { name: string }) {
+  async register(details: Registration) {
     const response = await api.post<User>('/auth/register', details)
     return response.data
   },

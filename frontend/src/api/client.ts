@@ -1,10 +1,5 @@
 import axios from 'axios'
-
-export interface ApiError {
-  code: string
-  message: string
-  fieldErrors: Record<string, string>
-}
+import type { ApiError } from '@/types/common'
 
 export function apiError(error: unknown): ApiError {
   if (axios.isAxiosError<ApiError>(error) && error.response?.data?.code) {

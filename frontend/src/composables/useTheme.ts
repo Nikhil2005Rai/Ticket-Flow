@@ -1,6 +1,5 @@
 import { computed, ref, watchEffect } from 'vue'
-
-type Theme = 'light' | 'dark' | 'system'
+import type { Theme } from '@/types/common'
 
 const root = document.documentElement
 const initial = root.dataset.theme

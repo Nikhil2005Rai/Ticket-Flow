@@ -1,7 +1,8 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { authApi, type Credentials, type User } from '@/api/auth'
+import { authApi } from '@/api/auth'
 import { apiError } from '@/api/client'
+import type { Credentials, Registration, User } from '@/types/auth'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
@@ -22,7 +23,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = await authApi.login(credentials)
   }
 
-  async function register(details: Credentials & { name: string }) {
+  async function register(details: Registration) {
     user.value = await authApi.register(details)
   }
 

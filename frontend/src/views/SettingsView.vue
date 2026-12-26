@@ -8,8 +8,10 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Textarea from 'primevue/textarea'
 import { useConfirm } from 'primevue/useconfirm'
-import { apiError, errorMessage, type ApiError } from '@/api/client'
-import { deleteWorkspace, roleLabels, updateWorkspace, type Workspace } from '@/api/workspaces'
+import { apiError, errorMessage } from '@/api/client'
+import { deleteWorkspace, roleLabels, updateWorkspace } from '@/api/workspaces'
+import type { ApiError } from '@/types/common'
+import type { Workspace } from '@/types/workspace'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 const props = defineProps<{ workspace: Workspace }>()

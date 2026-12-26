@@ -1,10 +1,9 @@
 import { computed, ref, watch } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { apiError } from '@/api/client'
-import { myMembership, type Membership } from '@/api/members'
+import { myMembership } from '@/api/members'
+import type { CurrentTicket } from '@/types/ticket'
 import { useWorkspaceStore } from '@/stores/workspace'
-
-type CurrentTicket = Membership['currentTicket']
 
 export function useAssignmentWatcher(){
   const store = useWorkspaceStore()

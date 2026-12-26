@@ -1,4 +1,5 @@
-import type { Priority, Status } from '@/api/tickets'
+import type { TagStyle } from '@/types/common'
+import type { Priority, Status } from '@/types/ticket'
 
 export const tones = {
   slate: 'bg-slate-100 text-slate-800 dark:bg-slate-500/15 dark:text-slate-300',
@@ -14,8 +15,6 @@ export const tones = {
   lime: 'bg-lime-100 text-lime-800 dark:bg-lime-500/15 dark:text-lime-300',
   closed: 'bg-slate-100 text-slate-950 dark:bg-slate-500/15 dark:text-slate-100 ring-1 ring-inset ring-slate-500/30',
 }
-
-type TagStyle = { value: string; severity: string; class: string }
 
 export const statuses: Record<Status, TagStyle> = {
   OPEN: { value: 'Open', severity: 'secondary', class: tones.slate },

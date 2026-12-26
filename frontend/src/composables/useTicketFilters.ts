@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
-import type { Priority, SortField, Status, TicketQuery } from '@/api/tickets'
+import type { Priority, SortField, Status, TicketQuery } from '@/types/ticket'
 import { priorities, statuses } from '@/statusUi'
 
 const sortFields: SortField[] = ['createdAt', 'priority', 'status', 'dueAt', 'updatedAt', 'title']
